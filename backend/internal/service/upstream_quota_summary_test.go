@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -71,4 +72,47 @@ func TestAPIKeyAuthSnapshotKeepsShowUpstreamQuota(t *testing.T) {
 	snapshot := svc.snapshotFromAPIKey(context.Background(), &APIKey{ID: 1, User: &User{ID: 2}, ShowUpstreamQuota: true})
 	require.NotNil(t, snapshot)
 	require.True(t, svc.snapshotToAPIKey("k", snapshot).ShowUpstreamQuota)
+}
+
+type upstreamQuotaAccountRepoStub struct {
+	AccountRepository
+	called         bool
+	groupID        *int64
+	includeGrouped bool
+}
+
+func (r *upstreamQuotaAccountRepoStub) ListModelAvailabilityCandidates(_ context.Context, groupID *int64, _ []string, includeGrouped bool) ([]Account, error) {
+	r.called, r.groupID, r.includeGrouped = true, groupID, includeGrouped
+	return nil, nil
+}
+
+func TestGetUpstreamQuotaWindowsMatchesSchedulingPool(t *testing.T) {
+	groupID := int64(7)
+	shared := &config.Config{RunMode: config.RunModeSimple}
+	isolated := &config.Config{RunMode: config.RunModeSimple, SimpleMode: config.SimpleModeConfig{GroupIsolation: true}}
+	standard := &config.Config{RunMode: config.RunModeStandard}
+
+	for _, tc := range []struct {
+		name        string
+		cfg         *config.Config
+		groupID     *int64
+		wantCalled  bool
+		wantGroupID *int64
+		wantGrouped bool
+	}{
+		{"standard uses key group", standard, &groupID, true, &groupID, false},
+		{"standard without group", standard, nil, false, nil, false},
+		{"simple shared pool ignores group", shared, &groupID, true, nil, true},
+		{"simple shared pool without group", shared, nil, true, nil, true},
+		{"simple isolated uses key group", isolated, &groupID, true, &groupID, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := &upstreamQuotaAccountRepoStub{}
+			_, err := (&GatewayService{accountRepo: repo, cfg: tc.cfg}).GetUpstreamQuotaWindows(context.Background(), tc.groupID)
+			require.NoError(t, err)
+			require.Equal(t, tc.wantCalled, repo.called)
+			require.Equal(t, tc.wantGroupID, repo.groupID)
+			require.Equal(t, tc.wantGrouped, repo.includeGrouped)
+		})
+	}
 }

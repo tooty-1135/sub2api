@@ -635,7 +635,7 @@ export default {
       groupChangedWithGrant: 'Group updated. User auto-granted access to "{group}"',
       groupChangeFailed: 'Failed to update group',
       showUpstreamQuota: 'Show upstream quota in /v1/usage',
-      showUpstreamQuotaHint: 'Returns the average 5h/7d usage of the Claude subscription accounts in this group to the key holder, without account details',
+      showUpstreamQuotaHint: 'Returns the average 5h/7d usage of the Claude subscription accounts available to this key to the key holder, without account details',
       showUpstreamQuotaUpdated: 'Upstream quota setting updated',
       showUpstreamQuotaFailed: 'Failed to update upstream quota setting',
       noUsersYet: 'No users yet',

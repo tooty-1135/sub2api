@@ -613,7 +613,7 @@ export default {
       groupChangedWithGrant: '分组修改成功，已自动为用户添加「{group}」分组权限',
       groupChangeFailed: '分组修改失败',
       showUpstreamQuota: '在 /v1/usage 显示上游额度',
-      showUpstreamQuotaHint: '向密钥持有者返回所在分组 Claude 订阅账号的 5h/7d 平均使用率，不含账号信息',
+      showUpstreamQuotaHint: '向密钥持有者返回此密钥可用的 Claude 订阅账号的 5h/7d 平均使用率，不含账号信息',
       showUpstreamQuotaUpdated: '上游额度显示设置已更新',
       showUpstreamQuotaFailed: '上游额度显示设置更新失败',
       noUsersYet: '暂无用户',

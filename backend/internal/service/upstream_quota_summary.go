@@ -15,12 +15,19 @@ type UpstreamQuotaWindow struct {
 	ResetAt     *time.Time // 各账号中最早的重置时间
 }
 
-// GetUpstreamQuotaWindows 汇总分组内 Anthropic OAuth / Setup Token 账号的 5h、7d 额度。
+// GetUpstreamQuotaWindows 汇总该 Key 可用的 Anthropic OAuth / Setup Token 账号的 5h、7d 额度。
+// 账号范围与调度一致：通常为 Key 所在分组；简易模式共享账号池时忽略分组，取全部账号。
 // 只读取网关转发时记录的被动采样数据，不会请求上游。
-func (s *GatewayService) GetUpstreamQuotaWindows(ctx context.Context, groupID int64) ([]UpstreamQuotaWindow, error) {
+func (s *GatewayService) GetUpstreamQuotaWindows(ctx context.Context, groupID *int64) ([]UpstreamQuotaWindow, error) {
+	sharedPool := s.cfg.UsesSharedSimpleModePool()
+	if sharedPool {
+		groupID = nil
+	} else if groupID == nil {
+		return nil, nil
+	}
 	// 这里必须忽略限流等临时状态：额度耗尽的账号会被标记为限流，
 	// 若沿用调度查询将其排除，汇总会在额度最紧张时反而显示充足。
-	accounts, err := s.accountRepo.ListModelAvailabilityCandidates(ctx, &groupID, []string{PlatformAnthropic}, false)
+	accounts, err := s.accountRepo.ListModelAvailabilityCandidates(ctx, groupID, []string{PlatformAnthropic}, sharedPool)
 	if err != nil {
 		return nil, err
 	}

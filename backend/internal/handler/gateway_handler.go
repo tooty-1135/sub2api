@@ -2191,10 +2191,10 @@ func (h *GatewayHandler) usageUnrestricted(c *gin.Context, ctx context.Context, 
 // 条目结构与 Key 自身限额一致；上游只提供使用率，故 limit 固定为 100、unit 为 percent，
 // 并以 source=upstream 与 Key 自身的美元限额区分。Best-effort：失败时不影响基础响应。
 func (h *GatewayHandler) appendUpstreamRateLimits(ctx context.Context, apiKey *service.APIKey, resp gin.H) {
-	if !apiKey.ShowUpstreamQuota || apiKey.GroupID == nil || h.gatewayService == nil {
+	if !apiKey.ShowUpstreamQuota || h.gatewayService == nil {
 		return
 	}
-	windows, err := h.gatewayService.GetUpstreamQuotaWindows(ctx, *apiKey.GroupID)
+	windows, err := h.gatewayService.GetUpstreamQuotaWindows(ctx, apiKey.GroupID)
 	if err != nil {
 		logger.FromContext(ctx).Warn("usage.upstream_quota_failed", zap.Int64("api_key_id", apiKey.ID), zap.Error(err))
 		return

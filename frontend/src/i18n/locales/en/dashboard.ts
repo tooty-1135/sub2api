@@ -137,6 +137,8 @@ export default {
     createFirstKey: 'Create your first API key to get started with the API.',
     keyCreatedSuccess: 'API key created successfully',
     keyUpdatedSuccess: 'API key updated successfully',
+    showUpstreamQuota: 'Show upstream quota in /v1/usage',
+    showUpstreamQuotaHint: 'Returns the average 5h/7d usage of the Claude subscription accounts available to this key, without account details. Only admins see this setting.',
     keyDeletedSuccess: 'API key deleted successfully',
     keyEnabledSuccess: 'API key enabled successfully',
     keyDisabledSuccess: 'API key disabled successfully',

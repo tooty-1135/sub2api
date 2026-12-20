@@ -137,6 +137,8 @@ export default {
     createFirstKey: '创建您的第一个 API 密钥以开始使用 API。',
     keyCreatedSuccess: 'API 密钥创建成功',
     keyUpdatedSuccess: 'API 密钥更新成功',
+    showUpstreamQuota: '在 /v1/usage 显示上游额度',
+    showUpstreamQuotaHint: '返回此密钥可用的 Claude 订阅账号的 5h/7d 平均使用率，不含账号信息。仅管理员可见此设置。',
     keyDeletedSuccess: 'API 密钥删除成功',
     keyEnabledSuccess: 'API 密钥已启用',
     keyDisabledSuccess: 'API 密钥已禁用',

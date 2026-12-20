@@ -101,6 +101,15 @@ func validateAPIKeyUpdateRequest(req UpdateAPIKeyRequest) error {
 	return nil
 }
 
+// apiKeyResponseForRole 仅在调用者是管理员时附带管理侧字段，
+// 供简易模式下管理员在自己的密钥页查看开关；修改仍走管理端接口。
+func apiKeyResponseForRole(c *gin.Context, key *service.APIKey) *dto.APIKey {
+	if role, ok := middleware2.GetUserRoleFromContext(c); ok && role == service.RoleAdmin {
+		return dto.APIKeyFromServiceAdmin(key).Localized(c.GetHeader("Accept-Language"))
+	}
+	return dto.APIKeyFromService(key).Localized(c.GetHeader("Accept-Language"))
+}
+
 // List handles listing user's API keys with pagination
 // GET /api/v1/api-keys
 func (h *APIKeyHandler) List(c *gin.Context) {
@@ -142,7 +151,7 @@ func (h *APIKeyHandler) List(c *gin.Context) {
 
 	out := make([]dto.APIKey, 0, len(keys))
 	for i := range keys {
-		out = append(out, *dto.APIKeyFromService(&keys[i]).Localized(c.GetHeader("Accept-Language")))
+		out = append(out, *apiKeyResponseForRole(c, &keys[i]))
 	}
 	response.Paginated(c, out, result.Total, page, pageSize)
 }
@@ -174,7 +183,7 @@ func (h *APIKeyHandler) GetByID(c *gin.Context) {
 		return
 	}
 
-	response.Success(c, dto.APIKeyFromService(key).Localized(c.GetHeader("Accept-Language")))
+	response.Success(c, apiKeyResponseForRole(c, key))
 }
 
 // Create handles creating a new API key
@@ -290,7 +299,7 @@ func (h *APIKeyHandler) Update(c *gin.Context) {
 		return
 	}
 
-	response.Success(c, dto.APIKeyFromService(key).Localized(c.GetHeader("Accept-Language")))
+	response.Success(c, apiKeyResponseForRole(c, key))
 }
 
 // Delete handles deleting an API key

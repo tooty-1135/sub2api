@@ -58,6 +58,9 @@ const messages: Record<string, string> = {
   'keys.usage': 'Usage',
 }
 
+const { setUpstreamQuota } = vi.hoisted(() => ({ setUpstreamQuota: vi.fn() }))
+vi.mock('@/api/admin/apiKeys', () => ({ updateApiKeyShowUpstreamQuota: setUpstreamQuota }))
+
 vi.mock('@/api', () => ({
   keysAPI: {
     list: listKeys,
@@ -748,6 +751,39 @@ describe('user KeysView column settings', () => {
       await getButtonByText(wrapper, 'common.edit').trigger('click')
       expect(wrapper.find('[data-tour="key-form-provider"]').exists()).toBe(false)
       expect(optionIds(wrapper)).toHaveLength(12)
+    })
+  })
+
+  describe('upstream quota switch', () => {
+    const openEdit = async (key: ApiKey) => {
+      listKeys.mockResolvedValue({ items: [key], total: 1, pages: 1 })
+      updateKey.mockResolvedValue(key)
+      setUpstreamQuota.mockReset().mockResolvedValue({ api_key: key })
+      const wrapper = await mountView()
+      await getButtonByText(wrapper, 'common.edit').trigger('click')
+      return wrapper
+    }
+
+    it('is hidden when the backend does not return the admin field', async () => {
+      const wrapper = await openEdit({ ...createApiKey(), group_id: 1 })
+      expect(wrapper.find('[data-test="show-upstream-quota"]').exists()).toBe(false)
+      await wrapper.get('#key-form').trigger('submit')
+      await flushPromises()
+      expect(setUpstreamQuota).not.toHaveBeenCalled()
+    })
+
+    it('saves through the admin endpoint only when changed', async () => {
+      const key = { ...createApiKey(), group_id: 1, show_upstream_quota: false }
+      const unchanged = await openEdit(key)
+      await unchanged.get('#key-form').trigger('submit')
+      await flushPromises()
+      expect(setUpstreamQuota).not.toHaveBeenCalled()
+
+      const wrapper = await openEdit(key)
+      await wrapper.get('[data-test="show-upstream-quota"]').trigger('click')
+      await wrapper.get('#key-form').trigger('submit')
+      await flushPromises()
+      expect(setUpstreamQuota.mock.calls).toEqual([[key.id, true]])
     })
   })
 

@@ -919,6 +919,33 @@
           </div>
         </div>
 
+        <!-- Upstream quota switch: the backend only returns this field to admins -->
+        <div v-if="showEditModal && selectedKey?.show_upstream_quota !== undefined">
+          <div class="flex items-center justify-between">
+            <label class="input-label mb-0">{{ t('keys.showUpstreamQuota') }}</label>
+            <button
+              type="button"
+              role="switch"
+              data-test="show-upstream-quota"
+              :aria-checked="formData.show_upstream_quota"
+              :aria-label="t('keys.showUpstreamQuota')"
+              @click="formData.show_upstream_quota = !formData.show_upstream_quota"
+              :class="[
+                'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
+                formData.show_upstream_quota ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
+              ]"
+            >
+              <span
+                :class="[
+                  'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+                  formData.show_upstream_quota ? 'translate-x-4' : 'translate-x-0'
+                ]"
+              />
+            </button>
+          </div>
+          <p class="input-hint">{{ t('keys.showUpstreamQuotaHint') }}</p>
+        </div>
+
         <!-- Expiration Section -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
@@ -1210,6 +1237,7 @@ import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
 
 const { t } = useI18n()
 import { keysAPI, authAPI, usageAPI, userGroupsAPI } from '@/api'
+import { updateApiKeyShowUpstreamQuota } from '@/api/admin/apiKeys'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import TablePageLayout from '@/components/layout/TablePageLayout.vue'
 import BulkEditKeysModal from '@/components/keys/BulkEditKeysModal.vue'
@@ -1470,6 +1498,7 @@ const formData = ref({
   rate_limit_5h: null as number | null,
   rate_limit_1d: null as number | null,
   rate_limit_7d: null as number | null,
+  show_upstream_quota: false,
   enable_expiration: false,
   expiration_preset: '30' as '7' | '30' | '90' | 'custom',
   expiration_date: ''
@@ -1746,6 +1775,7 @@ const editKey = (key: ApiKey) => {
     rate_limit_5h: key.rate_limit_5h || null,
     rate_limit_1d: key.rate_limit_1d || null,
     rate_limit_7d: key.rate_limit_7d || null,
+    show_upstream_quota: key.show_upstream_quota === true,
     enable_expiration: hasExpiration,
     expiration_preset: 'custom',
     expiration_date: key.expires_at ? formatDateTimeLocal(key.expires_at) : ''
@@ -1902,7 +1932,11 @@ const handleSubmit = async () => {
       if (shouldSubmitEditStatus(selectedKey.value, formData.value.status)) {
         updates.status = formData.value.status
       }
-      await keysAPI.update(selectedKey.value.id, updates)
+      const { id, show_upstream_quota: currentShowUpstreamQuota } = selectedKey.value
+      await keysAPI.update(id, updates)
+      if (currentShowUpstreamQuota !== undefined && currentShowUpstreamQuota !== formData.value.show_upstream_quota) {
+        await updateApiKeyShowUpstreamQuota(id, formData.value.show_upstream_quota)
+      }
       appStore.showSuccess(t('keys.keyUpdatedSuccess'))
     } else {
       const customKey = formData.value.use_custom_key ? formData.value.custom_key : undefined
@@ -1972,6 +2006,7 @@ const closeModals = () => {
     rate_limit_5h: null,
     rate_limit_1d: null,
     rate_limit_7d: null,
+    show_upstream_quota: false,
     enable_expiration: false,
     expiration_preset: '30',
     expiration_date: ''
