@@ -2096,6 +2096,8 @@ func (h *GatewayHandler) usageQuotaLimited(c *gin.Context, ctx context.Context, 
 		}
 	}
 
+	h.appendUpstreamRateLimits(ctx, apiKey, resp)
+
 	// 过期时间
 	if apiKey.ExpiresAt != nil {
 		resp["expires_at"] = apiKey.ExpiresAt
@@ -2142,6 +2144,7 @@ func (h *GatewayHandler) usageUnrestricted(c *gin.Context, ctx context.Context, 
 				"expires_at":          subscription.ExpiresAt,
 			}
 		}
+		h.appendUpstreamRateLimits(ctx, apiKey, resp)
 
 		if usageData != nil {
 			resp["usage"] = usageData
@@ -2171,6 +2174,7 @@ func (h *GatewayHandler) usageUnrestricted(c *gin.Context, ctx context.Context, 
 		"unit":      "USD",
 		"balance":   latestUser.Balance,
 	}
+	h.appendUpstreamRateLimits(ctx, apiKey, resp)
 	if usageData != nil {
 		resp["usage"] = usageData
 	}
@@ -2181,6 +2185,40 @@ func (h *GatewayHandler) usageUnrestricted(c *gin.Context, ctx context.Context, 
 		resp["model_stats"] = modelStats
 	}
 	c.JSON(http.StatusOK, resp)
+}
+
+// appendUpstreamRateLimits 在管理员为该 Key 开启开关时，把上游订阅额度追加到 rate_limits。
+// 条目结构与 Key 自身限额一致；上游只提供使用率，故 limit 固定为 100、unit 为 percent，
+// 并以 source=upstream 与 Key 自身的美元限额区分。Best-effort：失败时不影响基础响应。
+func (h *GatewayHandler) appendUpstreamRateLimits(ctx context.Context, apiKey *service.APIKey, resp gin.H) {
+	if !apiKey.ShowUpstreamQuota || apiKey.GroupID == nil || h.gatewayService == nil {
+		return
+	}
+	windows, err := h.gatewayService.GetUpstreamQuotaWindows(ctx, *apiKey.GroupID)
+	if err != nil {
+		logger.FromContext(ctx).Warn("usage.upstream_quota_failed", zap.Int64("api_key_id", apiKey.ID), zap.Error(err))
+		return
+	}
+	if len(windows) == 0 {
+		return
+	}
+	rateLimits, _ := resp["rate_limits"].([]gin.H)
+	for _, w := range windows {
+		entry := gin.H{
+			"window":       w.Window,
+			"limit":        100.0,
+			"used":         w.UsedPercent,
+			"remaining":    100 - w.UsedPercent,
+			"window_start": w.WindowStart,
+			"unit":         "percent",
+			"source":       "upstream",
+		}
+		if w.ResetAt != nil {
+			entry["reset_at"] = w.ResetAt
+		}
+		rateLimits = append(rateLimits, entry)
+	}
+	resp["rate_limits"] = rateLimits
 }
 
 // calculateSubscriptionRemaining 计算订阅剩余可用额度

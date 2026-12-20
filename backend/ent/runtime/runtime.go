@@ -145,6 +145,10 @@ func init() {
 	apikeyDescUsage7d := apikeyFields[16].Descriptor()
 	// apikey.DefaultUsage7d holds the default value on creation for the usage_7d field.
 	apikey.DefaultUsage7d = apikeyDescUsage7d.Default.(float64)
+	// apikeyDescShowUpstreamQuota is the schema descriptor for show_upstream_quota field.
+	apikeyDescShowUpstreamQuota := apikeyFields[20].Descriptor()
+	// apikey.DefaultShowUpstreamQuota holds the default value on creation for the show_upstream_quota field.
+	apikey.DefaultShowUpstreamQuota = apikeyDescShowUpstreamQuota.Default.(bool)
 	accountMixin := schema.Account{}.Mixin()
 	accountMixinHooks1 := accountMixin[1].Hooks()
 	account.Hooks[0] = accountMixinHooks1[0]

@@ -26,6 +26,7 @@ func NewAdminAPIKeyHandler(adminService service.AdminService) *AdminAPIKeyHandle
 type AdminUpdateAPIKeyGroupRequest struct {
 	GroupID             *int64 `json:"group_id"`               // nil=不修改, 0=解绑, >0=绑定到目标分组
 	ResetRateLimitUsage *bool  `json:"reset_rate_limit_usage"` // true=重置 5h/1d/7d 限速用量
+	ShowUpstreamQuota   *bool  `json:"show_upstream_quota"`    // nil=不修改；true=/v1/usage 附带上游 5h/7d 额度汇总
 }
 
 // UpdateGroup handles updating an API key's admin-managed fields.
@@ -41,6 +42,13 @@ func (h *AdminAPIKeyHandler) UpdateGroup(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		response.BadRequest(c, "Invalid request: "+err.Error())
 		return
+	}
+
+	if req.ShowUpstreamQuota != nil {
+		if err := h.adminService.AdminSetAPIKeyShowUpstreamQuota(c.Request.Context(), keyID, *req.ShowUpstreamQuota); err != nil {
+			response.ErrorFrom(c, err)
+			return
+		}
 	}
 
 	var resetKey *service.APIKey
@@ -67,7 +75,7 @@ func (h *AdminAPIKeyHandler) UpdateGroup(c *gin.Context) {
 		GrantedGroupID         *int64      `json:"granted_group_id,omitempty"`
 		GrantedGroupName       string      `json:"granted_group_name,omitempty"`
 	}{
-		APIKey:                 dto.APIKeyFromService(result.APIKey),
+		APIKey:                 dto.APIKeyFromServiceAdmin(result.APIKey),
 		AutoGrantedGroupAccess: result.AutoGrantedGroupAccess,
 		GrantedGroupID:         result.GrantedGroupID,
 		GrantedGroupName:       result.GrantedGroupName,

@@ -86,6 +86,9 @@ type APIKey struct {
 	Reset1dAt     *time.Time `json:"reset_1d_at,omitempty"`
 	Reset7dAt     *time.Time `json:"reset_7d_at,omitempty"`
 
+	// ShowUpstreamQuota 是管理侧开关，仅由 APIKeyFromServiceAdmin 填充，不下发给用户自身的接口。
+	ShowUpstreamQuota *bool `json:"show_upstream_quota,omitempty"`
+
 	User  *User  `json:"user,omitempty"`
 	Group *Group `json:"group,omitempty"`
 }

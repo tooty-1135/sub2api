@@ -77,6 +77,16 @@ func UserFromServiceAdmin(u *service.User) *AdminUser {
 	}
 }
 
+// APIKeyFromServiceAdmin 在用户侧字段之外附带仅管理员可见的字段。
+func APIKeyFromServiceAdmin(k *service.APIKey) *APIKey {
+	out := APIKeyFromService(k)
+	if out != nil {
+		show := k.ShowUpstreamQuota
+		out.ShowUpstreamQuota = &show
+	}
+	return out
+}
+
 func APIKeyFromService(k *service.APIKey) *APIKey {
 	if k == nil {
 		return nil

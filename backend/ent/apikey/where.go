@@ -160,6 +160,11 @@ func Window7dStart(v time.Time) predicate.APIKey {
 	return predicate.APIKey(sql.FieldEQ(FieldWindow7dStart, v))
 }
 
+// ShowUpstreamQuota applies equality check predicate on the "show_upstream_quota" field. It's identical to ShowUpstreamQuotaEQ.
+func ShowUpstreamQuota(v bool) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldShowUpstreamQuota, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.APIKey {
 	return predicate.APIKey(sql.FieldEQ(FieldCreatedAt, v))
@@ -1123,6 +1128,16 @@ func Window7dStartIsNil() predicate.APIKey {
 // Window7dStartNotNil applies the NotNil predicate on the "window_7d_start" field.
 func Window7dStartNotNil() predicate.APIKey {
 	return predicate.APIKey(sql.FieldNotNull(FieldWindow7dStart))
+}
+
+// ShowUpstreamQuotaEQ applies the EQ predicate on the "show_upstream_quota" field.
+func ShowUpstreamQuotaEQ(v bool) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldShowUpstreamQuota, v))
+}
+
+// ShowUpstreamQuotaNEQ applies the NEQ predicate on the "show_upstream_quota" field.
+func ShowUpstreamQuotaNEQ(v bool) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNEQ(FieldShowUpstreamQuota, v))
 }
 
 // HasUser applies the HasEdge predicate on the "user" edge.

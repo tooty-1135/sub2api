@@ -26,6 +26,9 @@ type APIKeyAuthSnapshot struct {
 	RateLimit5h float64 `json:"rate_limit_5h"`
 	RateLimit1d float64 `json:"rate_limit_1d"`
 	RateLimit7d float64 `json:"rate_limit_7d"`
+
+	// ShowUpstreamQuota controls whether /v1/usage includes upstream quota windows
+	ShowUpstreamQuota bool `json:"show_upstream_quota,omitempty"`
 }
 
 // APIKeyAuthUserSnapshot 用户快照

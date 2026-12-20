@@ -1488,6 +1488,25 @@ func (s *adminServiceImpl) AdminResetAPIKeyRateLimitUsage(ctx context.Context, k
 	return apiKey, nil
 }
 
+// AdminSetAPIKeyShowUpstreamQuota 设置该 Key 的 /v1/usage 是否附带上游额度汇总。
+func (s *adminServiceImpl) AdminSetAPIKeyShowUpstreamQuota(ctx context.Context, keyID int64, enabled bool) error {
+	apiKey, err := s.apiKeyRepo.GetByID(ctx, keyID)
+	if err != nil {
+		return err
+	}
+	if apiKey.ShowUpstreamQuota == enabled {
+		return nil
+	}
+	apiKey.ShowUpstreamQuota = enabled
+	if err := s.apiKeyRepo.Update(ctx, apiKey, APIKeyUpdateFields{ShowUpstreamQuota: true}); err != nil {
+		return fmt.Errorf("update api key show upstream quota: %w", err)
+	}
+	if s.authCacheInvalidator != nil {
+		s.authCacheInvalidator.InvalidateAuthCacheByKey(ctx, apiKey.Key)
+	}
+	return nil
+}
+
 // ReplaceUserGroup 替换用户的专属分组
 func (s *adminServiceImpl) ReplaceUserGroup(ctx context.Context, userID, oldGroupID, newGroupID int64) (*ReplaceUserGroupResult, error) {
 	if oldGroupID == newGroupID {

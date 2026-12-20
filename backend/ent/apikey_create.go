@@ -307,6 +307,20 @@ func (_c *APIKeyCreate) SetNillableWindow7dStart(v *time.Time) *APIKeyCreate {
 	return _c
 }
 
+// SetShowUpstreamQuota sets the "show_upstream_quota" field.
+func (_c *APIKeyCreate) SetShowUpstreamQuota(v bool) *APIKeyCreate {
+	_c.mutation.SetShowUpstreamQuota(v)
+	return _c
+}
+
+// SetNillableShowUpstreamQuota sets the "show_upstream_quota" field if the given value is not nil.
+func (_c *APIKeyCreate) SetNillableShowUpstreamQuota(v *bool) *APIKeyCreate {
+	if v != nil {
+		_c.SetShowUpstreamQuota(*v)
+	}
+	return _c
+}
+
 // SetUser sets the "user" edge to the User entity.
 func (_c *APIKeyCreate) SetUser(v *User) *APIKeyCreate {
 	return _c.SetUserID(v.ID)
@@ -419,6 +433,10 @@ func (_c *APIKeyCreate) defaults() error {
 		v := apikey.DefaultUsage7d
 		_c.mutation.SetUsage7d(v)
 	}
+	if _, ok := _c.mutation.ShowUpstreamQuota(); !ok {
+		v := apikey.DefaultShowUpstreamQuota
+		_c.mutation.SetShowUpstreamQuota(v)
+	}
 	return nil
 }
 
@@ -480,6 +498,9 @@ func (_c *APIKeyCreate) check() error {
 	}
 	if _, ok := _c.mutation.Usage7d(); !ok {
 		return &ValidationError{Name: "usage_7d", err: errors.New(`ent: missing required field "APIKey.usage_7d"`)}
+	}
+	if _, ok := _c.mutation.ShowUpstreamQuota(); !ok {
+		return &ValidationError{Name: "show_upstream_quota", err: errors.New(`ent: missing required field "APIKey.show_upstream_quota"`)}
 	}
 	if len(_c.mutation.UserIDs()) == 0 {
 		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "APIKey.user"`)}
@@ -594,6 +615,10 @@ func (_c *APIKeyCreate) createSpec() (*APIKey, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Window7dStart(); ok {
 		_spec.SetField(apikey.FieldWindow7dStart, field.TypeTime, value)
 		_node.Window7dStart = &value
+	}
+	if value, ok := _c.mutation.ShowUpstreamQuota(); ok {
+		_spec.SetField(apikey.FieldShowUpstreamQuota, field.TypeBool, value)
+		_node.ShowUpstreamQuota = value
 	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -1060,6 +1085,18 @@ func (u *APIKeyUpsert) UpdateWindow7dStart() *APIKeyUpsert {
 // ClearWindow7dStart clears the value of the "window_7d_start" field.
 func (u *APIKeyUpsert) ClearWindow7dStart() *APIKeyUpsert {
 	u.SetNull(apikey.FieldWindow7dStart)
+	return u
+}
+
+// SetShowUpstreamQuota sets the "show_upstream_quota" field.
+func (u *APIKeyUpsert) SetShowUpstreamQuota(v bool) *APIKeyUpsert {
+	u.Set(apikey.FieldShowUpstreamQuota, v)
+	return u
+}
+
+// UpdateShowUpstreamQuota sets the "show_upstream_quota" field to the value that was provided on create.
+func (u *APIKeyUpsert) UpdateShowUpstreamQuota() *APIKeyUpsert {
+	u.SetExcluded(apikey.FieldShowUpstreamQuota)
 	return u
 }
 
@@ -1532,6 +1569,20 @@ func (u *APIKeyUpsertOne) UpdateWindow7dStart() *APIKeyUpsertOne {
 func (u *APIKeyUpsertOne) ClearWindow7dStart() *APIKeyUpsertOne {
 	return u.Update(func(s *APIKeyUpsert) {
 		s.ClearWindow7dStart()
+	})
+}
+
+// SetShowUpstreamQuota sets the "show_upstream_quota" field.
+func (u *APIKeyUpsertOne) SetShowUpstreamQuota(v bool) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetShowUpstreamQuota(v)
+	})
+}
+
+// UpdateShowUpstreamQuota sets the "show_upstream_quota" field to the value that was provided on create.
+func (u *APIKeyUpsertOne) UpdateShowUpstreamQuota() *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateShowUpstreamQuota()
 	})
 }
 
@@ -2170,6 +2221,20 @@ func (u *APIKeyUpsertBulk) UpdateWindow7dStart() *APIKeyUpsertBulk {
 func (u *APIKeyUpsertBulk) ClearWindow7dStart() *APIKeyUpsertBulk {
 	return u.Update(func(s *APIKeyUpsert) {
 		s.ClearWindow7dStart()
+	})
+}
+
+// SetShowUpstreamQuota sets the "show_upstream_quota" field.
+func (u *APIKeyUpsertBulk) SetShowUpstreamQuota(v bool) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetShowUpstreamQuota(v)
+	})
+}
+
+// UpdateShowUpstreamQuota sets the "show_upstream_quota" field to the value that was provided on create.
+func (u *APIKeyUpsertBulk) UpdateShowUpstreamQuota() *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateShowUpstreamQuota()
 	})
 }
 

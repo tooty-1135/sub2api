@@ -565,3 +565,18 @@ func TestAdminService_AdminUpdateAPIKeyGroupID_Unbind_NoAllowedGroupUpdate(t *te
 	require.False(t, userRepo.addGroupCalled)
 	require.False(t, got.AutoGrantedGroupAccess)
 }
+
+func TestAdminService_AdminSetAPIKeyShowUpstreamQuota(t *testing.T) {
+	repo := &apiKeyRepoStubForGroupUpdate{key: &APIKey{ID: 1, Key: "sk-test"}}
+	cache := &authCacheInvalidatorStub{}
+	svc := &adminServiceImpl{apiKeyRepo: repo, authCacheInvalidator: cache}
+
+	require.NoError(t, svc.AdminSetAPIKeyShowUpstreamQuota(context.Background(), 1, false))
+	require.Nil(t, repo.updated, "值未变化时不应写库")
+	require.Empty(t, cache.keys)
+
+	require.NoError(t, svc.AdminSetAPIKeyShowUpstreamQuota(context.Background(), 1, true))
+	require.NotNil(t, repo.updated)
+	require.True(t, repo.updated.ShowUpstreamQuota)
+	require.Equal(t, []string{"sk-test"}, cache.keys)
+}

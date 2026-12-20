@@ -115,6 +115,9 @@ func (APIKey) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Comment("Start time of the current 7d rate limit window"),
+		field.Bool("show_upstream_quota").
+			Default(false).
+			Comment("Admin-only switch: expose aggregated upstream 5h/7d quota in /v1/usage"),
 	}
 }
 

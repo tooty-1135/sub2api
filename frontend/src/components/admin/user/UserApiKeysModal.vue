@@ -44,6 +44,18 @@
             </div>
             <div class="flex items-center gap-1"><span>{{ t('admin.users.columns.created') }}: {{ formatDateTime(key.created_at) }}</span></div>
           </div>
+          <div class="mt-3 flex items-center justify-between gap-4 border-t border-gray-100 pt-3 dark:border-dark-700">
+            <div class="min-w-0">
+              <p class="text-sm text-gray-700 dark:text-gray-300">{{ t('admin.users.showUpstreamQuota') }}</p>
+              <p class="text-xs text-gray-500 dark:text-dark-400">{{ t('admin.users.showUpstreamQuotaHint') }}</p>
+            </div>
+            <Toggle
+              :model-value="key.show_upstream_quota === true"
+              :disabled="updatingKeyIds.has(key.id)"
+              :aria-label="t('admin.users.showUpstreamQuota')"
+              @update:model-value="(enabled) => toggleUpstreamQuota(key, enabled)"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -113,6 +125,7 @@ import { adminAPI } from '@/api/admin'
 import { formatDateTime } from '@/utils/format'
 import type { AdminUser, AdminGroup, ApiKey } from '@/types'
 import BaseDialog from '@/components/common/BaseDialog.vue'
+import Toggle from '@/components/common/Toggle.vue'
 import GroupBadge from '@/components/common/GroupBadge.vue'
 import GroupOptionItem from '@/components/common/GroupOptionItem.vue'
 
@@ -225,6 +238,23 @@ const changeGroup = async (key: ApiKey, newGroupId: number | null) => {
     }
   } catch (error: any) {
     appStore.showError(error?.message || t('admin.users.groupChangeFailed'))
+  } finally {
+    updatingKeyIds.value.delete(key.id)
+  }
+}
+
+const toggleUpstreamQuota = async (key: ApiKey, enabled: boolean) => {
+  if (updatingKeyIds.value.has(key.id)) return
+  updatingKeyIds.value.add(key.id)
+  try {
+    const result = await adminAPI.apiKeys.updateApiKeyShowUpstreamQuota(key.id, enabled)
+    const idx = apiKeys.value.findIndex((k) => k.id === key.id)
+    if (idx !== -1) {
+      apiKeys.value[idx] = result.api_key
+    }
+    appStore.showSuccess(t('admin.users.showUpstreamQuotaUpdated'))
+  } catch (error: any) {
+    appStore.showError(error?.message || t('admin.users.showUpstreamQuotaFailed'))
   } finally {
     updatingKeyIds.value.delete(key.id)
   }

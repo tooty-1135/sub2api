@@ -240,3 +240,24 @@ type failingUpdateGroupService struct {
 func (f *failingUpdateGroupService) AdminUpdateAPIKeyGroupID(_ context.Context, _ int64, _ *int64) (*service.AdminUpdateAPIKeyGroupIDResult, error) {
 	return nil, f.err
 }
+
+func TestAdminAPIKeyHandler_ShowUpstreamQuota(t *testing.T) {
+	svc := newStubAdminService()
+	router := setupAPIKeyHandler(svc)
+
+	for _, step := range []struct {
+		body string
+		want string
+	}{
+		{`{"show_upstream_quota":true}`, `"show_upstream_quota":true`},
+		{`{}`, `"show_upstream_quota":true`},
+		{`{"show_upstream_quota":false}`, `"show_upstream_quota":false`},
+	} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/admin/api-keys/10", bytes.NewBufferString(step.body))
+		req.Header.Set("Content-Type", "application/json")
+		router.ServeHTTP(rec, req)
+		require.Equal(t, http.StatusOK, rec.Code)
+		require.Contains(t, rec.Body.String(), step.want, step.body)
+	}
+}

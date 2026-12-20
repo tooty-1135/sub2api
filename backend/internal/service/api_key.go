@@ -62,6 +62,9 @@ type APIKey struct {
 	Window5hStart *time.Time // Start of current 5h window
 	Window1dStart *time.Time // Start of current 1d window
 	Window7dStart *time.Time // Start of current 7d window
+
+	// ShowUpstreamQuota 仅管理员可改：为 true 时 /v1/usage 附带上游 5h/7d 额度汇总。
+	ShowUpstreamQuota bool
 }
 
 func (k *APIKey) IsActive() bool {

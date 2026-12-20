@@ -779,6 +779,7 @@ export interface ApiKey {
   reset_5h_at: string | null
   reset_1d_at: string | null
   reset_7d_at: string | null
+  show_upstream_quota?: boolean // Admin endpoints only
 }
 
 export interface CreateApiKeyRequest {

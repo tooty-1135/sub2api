@@ -3,15 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import UserApiKeysModal from '../UserApiKeysModal.vue'
 import type { AdminUser } from '@/types'
 
-const { getKeys } = vi.hoisted(() => ({ getKeys: vi.fn() }))
+const { getKeys, setUpstreamQuota } = vi.hoisted(() => ({ getKeys: vi.fn(), setUpstreamQuota: vi.fn() }))
 vi.mock('@/api/admin', () => ({ adminAPI: {
   users: { getUserApiKeys: getKeys }, groups: { getAll: vi.fn().mockResolvedValue([]) },
+  apiKeys: { updateApiKeyShowUpstreamQuota: setUpstreamQuota },
 } }))
 vi.mock('@/stores/app', () => ({ useAppStore: () => ({ showError: vi.fn(), showSuccess: vi.fn() }) }))
 vi.mock('@/utils/format', () => ({ formatDateTime: (value: string) => value }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 enableAutoUnmount(afterEach)
-beforeEach(() => { getKeys.mockReset(); vi.spyOn(console, 'error').mockImplementation(() => {}) })
+beforeEach(() => { getKeys.mockReset(); setUpstreamQuota.mockReset(); vi.spyOn(console, 'error').mockImplementation(() => {}) })
 afterEach(() => vi.restoreAllMocks())
 function deferred() {
   let resolve!: (value: unknown) => void
@@ -36,6 +37,28 @@ async function switchUser(wrapper: Awaited<ReturnType<typeof open>>) {
   await wrapper.setProps({ show: false })
   await wrapper.setProps({ show: true, user: user(2) })
 }
+
+describe('upstream quota switch', () => {
+  it('saves the switch and shows the returned state', async () => {
+    const list = keys(1, 'first-user-key')
+    getKeys.mockResolvedValueOnce(list)
+    setUpstreamQuota.mockResolvedValueOnce({ api_key: { ...list.items[0], show_upstream_quota: true } })
+    const wrapper = await open(); await flushPromises()
+    const toggle = wrapper.get('[role="switch"]')
+    expect(toggle.attributes('aria-checked')).toBe('false')
+    await toggle.trigger('click'); await flushPromises()
+    expect(setUpstreamQuota).toHaveBeenCalledWith(1, true)
+    expect(wrapper.get('[role="switch"]').attributes('aria-checked')).toBe('true')
+  })
+
+  it('keeps the previous state when saving fails', async () => {
+    getKeys.mockResolvedValueOnce(keys(1, 'first-user-key'))
+    setUpstreamQuota.mockRejectedValueOnce(new Error('unavailable'))
+    const wrapper = await open(); await flushPromises()
+    await wrapper.get('[role="switch"]').trigger('click'); await flushPromises()
+    expect(wrapper.get('[role="switch"]').attributes('aria-checked')).toBe('false')
+  })
+})
 
 describe('user API key loading', () => {
   it('does not display the previous user keys when the next load fails', async () => {

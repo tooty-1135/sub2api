@@ -144,6 +144,7 @@ func (r *apiKeyRepository) GetByKeyForAuth(ctx context.Context, key string) (*se
 			apikey.FieldRateLimit5h,
 			apikey.FieldRateLimit1d,
 			apikey.FieldRateLimit7d,
+			apikey.FieldShowUpstreamQuota,
 		).
 		WithUser(func(q *dbent.UserQuery) {
 			q.Select(
@@ -279,6 +280,9 @@ func (r *apiKeyRepository) Update(ctx context.Context, key *service.APIKey, fiel
 			SetRateLimit5h(key.RateLimit5h).
 			SetRateLimit1d(key.RateLimit1d).
 			SetRateLimit7d(key.RateLimit7d)
+	}
+	if fields.ShowUpstreamQuota {
+		builder.SetShowUpstreamQuota(key.ShowUpstreamQuota)
 	}
 	if fields.RateLimitUsage {
 		builder.
@@ -911,6 +915,8 @@ func apiKeyEntityToService(m *dbent.APIKey) *service.APIKey {
 		Window5hStart: m.Window5hStart,
 		Window1dStart: m.Window1dStart,
 		Window7dStart: m.Window7dStart,
+
+		ShowUpstreamQuota: m.ShowUpstreamQuota,
 	}
 	if m.Edges.User != nil {
 		out.User = userEntityToService(m.Edges.User)

@@ -26,8 +26,19 @@ export async function updateApiKeyGroup(id: number, groupId: number | null): Pro
   return data
 }
 
+/**
+ * Toggle whether the key's GET /v1/usage includes aggregated upstream 5h/7d quota
+ */
+export async function updateApiKeyShowUpstreamQuota(id: number, enabled: boolean): Promise<UpdateApiKeyGroupResult> {
+  const { data } = await apiClient.put<UpdateApiKeyGroupResult>(`/admin/api-keys/${id}`, {
+    show_upstream_quota: enabled
+  })
+  return data
+}
+
 export const apiKeysAPI = {
-  updateApiKeyGroup
+  updateApiKeyGroup,
+  updateApiKeyShowUpstreamQuota
 }
 
 export default apiKeysAPI
